@@ -1,0 +1,113 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  body {
+    background-color: #f8fafc;
+    color: #0f172a;
+  }
+
+  :focus-visible {
+    outline: 2px solid #334ec5;
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background-color: #cbd5e1;
+    border-radius: 9999px;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    background-color: #94a3b8;
+  }
+}
+
+/* Smooth highlight mark styling inside verbatim source text */
+.evidence-mark {
+  border-radius: 0.3rem;
+  padding: 0.08rem 0.28rem;
+  margin: 0 -0.05rem;
+  transition:
+    background-color 0.2s ease,
+    box-shadow 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+  cursor: pointer;
+}
+
+.evidence-mark-confirmed-idle {
+  background-color: rgba(209, 250, 229, 0.72);
+  border-bottom: 1.5px solid rgba(16, 185, 129, 0.55);
+  color: #064e3b;
+}
+
+.evidence-mark-confirmed-active {
+  background-color: #a7f3d0;
+  border-bottom: 2px solid #059669;
+  color: #022c22;
+  font-weight: 600;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+}
+
+.evidence-mark-unclear-idle {
+  background-color: rgba(254, 243, 199, 0.78);
+  border-bottom: 1.5px dashed rgba(217, 119, 6, 0.65);
+  color: #78350f;
+}
+
+.evidence-mark-unclear-active {
+  background-color: #fde68a;
+  border-bottom: 2px solid #d97706;
+  color: #451a03;
+  font-weight: 600;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.24);
+}
+
+/* Print / Save as PDF styling */
+@media print {
+  @page {
+    margin: 16mm 14mm;
+    size: A4;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+}
+
+.print-only {
+  display: none;
+}
