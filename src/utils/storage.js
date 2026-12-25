@@ -2,7 +2,54 @@ import { TBC } from './analyzer.js';
 
 const BRIEFS_KEY = 'clarityflow_saved_briefs_v1';
 const ACTIVE_ID_KEY = 'clarityflow_active_brief_id_v1';
+const AI_SETTINGS_KEY = 'clarityflow_ai_settings_v1';
 const MAX_SAVED_BRIEFS = 25;
+
+export const DEFAULT_AI_SETTINGS = {
+  enabled: false,
+  provider: 'gemini',
+  apiKey: '',
+  model: '',
+};
+
+export function loadAiSettings() {
+  if (!isStorageAvailable()) return { ...DEFAULT_AI_SETTINGS };
+  try {
+    const raw = window.localStorage.getItem(AI_SETTINGS_KEY);
+    if (!raw) return { ...DEFAULT_AI_SETTINGS };
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return { ...DEFAULT_AI_SETTINGS };
+    return {
+      enabled: Boolean(parsed.enabled),
+      provider: parsed.provider === 'openai' ? 'openai' : 'gemini',
+      apiKey: typeof parsed.apiKey === 'string' ? parsed.apiKey : '',
+      model: typeof parsed.model === 'string' ? parsed.model : '',
+    };
+  } catch {
+    return { ...DEFAULT_AI_SETTINGS };
+  }
+}
+
+export function saveAiSettings(settings) {
+  if (!isStorageAvailable()) return false;
+  try {
+    const normalized = {
+      enabled: Boolean(settings?.enabled),
+      provider: settings?.provider === 'openai' ? 'openai' : 'gemini',
+      apiKey: typeof settings?.apiKey === 'string' ? settings.apiKey.trim() : '',
+      model: typeof settings?.model === 'string' ? settings.model.trim() : '',
+    };
+    window.localStorage.setItem(AI_SETTINGS_KEY, JSON.stringify(normalized));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function clearAiApiKey() {
+  const current = loadAiSettings();
+  return saveAiSettings({ ...current, enabled: false, apiKey: '' });
+}
 
 export function isStorageAvailable() {
   try {

@@ -8,11 +8,14 @@ import {
   ChevronDown,
   Plus,
   Clock,
+  Sparkles,
 } from 'lucide-react';
 import { formatSavedTimestamp } from '../utils/storage';
 
 export default function Header({
   onOpenHowItWorks,
+  onOpenAiSettings,
+  aiActive = false,
   onReset,
   hasAnalysis,
   savedBriefs = [],
@@ -235,6 +238,33 @@ export default function Header({
               </div>
             )}
           </div>
+
+          <button
+            type="button"
+            onClick={onOpenAiSettings}
+            className={[
+              'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium shadow-subtle transition sm:px-3',
+              aiActive
+                ? 'border-indigo-300 bg-indigo-50 text-indigo-800 hover:bg-indigo-100/70'
+                : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50',
+            ].join(' ')}
+            aria-label="Configure optional AI Assist mode"
+            title={
+              aiActive
+                ? 'Hybrid AI Assist is ON (guarded by Quote Verification)'
+                : 'Optional AI Assist is OFF (running offline deterministic rules)'
+            }
+          >
+            <span
+              className={[
+                'h-1.5 w-1.5 rounded-full',
+                aiActive ? 'bg-emerald-500' : 'bg-slate-300',
+              ].join(' ')}
+              aria-hidden="true"
+            />
+            <Sparkles className="h-3.5 w-3.5 text-indigo-500" aria-hidden="true" />
+            <span className="hidden md:inline">AI Assist</span>
+          </button>
 
           <button
             type="button"

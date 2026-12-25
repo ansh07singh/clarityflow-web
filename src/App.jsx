@@ -6,8 +6,14 @@ import ReviewView from './components/ReviewView';
 import BriefView from './components/BriefView';
 import QuestionsView from './components/QuestionsView';
 import HowItWorksModal from './components/HowItWorksModal';
+import AiSettingsModal from './components/AiSettingsModal';
 import Toast from './components/Toast';
-import { analyzeRequest, buildDraftBrief, TBC } from './utils/analyzer';
+import {
+  analyzeRequest,
+  analyzeWithAiAssist,
+  buildDraftBrief,
+  TBC,
+} from './utils/analyzer';
 import {
   formatBriefMarkdown,
   formatQuestionsText,
@@ -24,6 +30,9 @@ import {
   deleteBriefRecord,
   deriveBriefLabel,
   createBriefId,
+  loadAiSettings,
+  saveAiSettings,
+  clearAiApiKey,
 } from './utils/storage';
 
 function loadInitialSession() {
@@ -76,9 +85,14 @@ export default function App() {
   const [validationError, setValidationError] = useState(null);
   const [analysis, setAnalysis] = useState(initial.analysis);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isAiSettingsOpen, setIsAiSettingsOpen] = useState(false);
+  const [aiSettings, setAiSettings] = useState(() => loadAiSettings());
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [toast, setToast] = useState(null);
   const toastTimerRef = useRef(null);
   const skipNextAutosaveRef = useRef(Boolean(initial.analysis));
+
+  const aiActive = Boolean(aiSettings.enabled && aiSettings.apiKey.trim());
 
   // Auto-save active analyzed brief & edits whenever analysis or step changes
   useEffect(() => {
@@ -129,29 +143,67 @@ export default function App() {
     [showToast]
   );
 
-  // Run analysis on given text
-  const runAnalysis = useCallback((textToAnalyze) => {
-    const result = analyzeRequest(textToAnalyze);
-    if (result.error) {
-      setValidationError(result.error);
-      setStep('paste');
-      return false;
-    }
-    const enriched = {
-      ...result,
-      meta: {
-        ...result.meta,
-        turnCount: 1,
-        revisionHistory: [],
-      },
-    };
-    const nextId = createBriefId();
-    setValidationError(null);
-    setActiveBriefId(nextId);
-    setAnalysis(enriched);
-    setStep('review');
-    return true;
-  }, []);
+  // Run deterministic or Hybrid AI analysis on given text
+  const runAnalysis = useCallback(
+    async (textToAnalyze) => {
+      setIsAnalyzing(true);
+      try {
+        const result = aiActive
+          ? await analyzeWithAiAssist(textToAnalyze, aiSettings)
+          : analyzeRequest(textToAnalyze);
+
+        if (result.error) {
+          setValidationError(result.error);
+          setStep('paste');
+          return false;
+        }
+        const enriched = {
+          ...result,
+          meta: {
+            ...result.meta,
+            turnCount: 1,
+            revisionHistory: [],
+          },
+        };
+        const nextId = createBriefId();
+        setValidationError(null);
+        setActiveBriefId(nextId);
+        setAnalysis(enriched);
+        setStep('review');
+
+        if (enriched.meta.aiWarning) {
+          showToast(enriched.meta.aiWarning);
+        } else if (enriched.meta.aiUsed) {
+          const demotedCount = enriched.meta.guardrailStats?.demoted || 0;
+          showToast(
+            `Hybrid AI (${enriched.meta.aiProvider}) complete${
+              demotedCount > 0 ? ` — ${demotedCount} unverified claim(s) demoted` : ''
+            }`
+          );
+        }
+        return true;
+      } finally {
+        setIsAnalyzing(false);
+      }
+    },
+    [aiActive, aiSettings, showToast]
+  );
+
+  const handleSaveAiSettings = (next) => {
+    setAiSettings(next);
+    saveAiSettings(next);
+    showToast(
+      next.enabled && next.apiKey
+        ? `Hybrid AI Assist enabled (${next.provider === 'openai' ? 'OpenAI' : 'Gemini'})`
+        : 'AI Assist off — running offline deterministic rules'
+    );
+  };
+
+  const handleClearAiKey = () => {
+    clearAiApiKey();
+    setAiSettings((prev) => ({ ...prev, enabled: false, apiKey: '' }));
+    showToast('Stored API key cleared from this browser');
+  };
 
   const handleReviewClick = () => {
     runAnalysis(rawText);
@@ -498,6 +550,8 @@ export default function App() {
     <div className="min-h-screen bg-[#F8FAFC] text-slate-900">
       <Header
         onOpenHowItWorks={() => setIsModalOpen(true)}
+        onOpenAiSettings={() => setIsAiSettingsOpen(true)}
+        aiActive={aiActive}
         onReset={handleReset}
         hasAnalysis={Boolean(analysis)}
         savedBriefs={savedBriefs}
@@ -526,6 +580,9 @@ export default function App() {
             onClearError={() => setValidationError(null)}
             hasAnalysis={Boolean(analysis)}
             onReturnToReview={() => setStep('review')}
+            aiActive={aiActive}
+            isAnalyzing={isAnalyzing}
+            onOpenAiSettings={() => setIsAiSettingsOpen(true)}
           />
         )}
 
@@ -645,6 +702,15 @@ export default function App() {
           </section>
         </article>
       )}
+
+      <AiSettingsModal
+        isOpen={isAiSettingsOpen}
+        onClose={() => setIsAiSettingsOpen(false)}
+        settings={aiSettings}
+        onSave={handleSaveAiSettings}
+        onClearKey={handleClearAiKey}
+        storageEnabled={storageEnabled}
+      />
 
       <HowItWorksModal
         isOpen={isModalOpen}

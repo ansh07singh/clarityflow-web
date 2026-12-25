@@ -152,15 +152,18 @@ export function validateRequestInput(rawText) {
 // ---------------------------------------------------------------------------
 
 const DELIVERABLE_PATTERNS = [
-  { regex: /\b(?:e-?commerce\s+(?:web)?site|online\s+store|e-?commerce\s+store|web\s*store|shop(?:ping)?\s+site)\b/gi, label: 'Online store / e-commerce deliverable', kind: 'Deliverable' },
-  { regex: /\b(?:portfolio\s+website|marketing\s+website|business\s+website|company\s+website|corporate\s+website|landing\s+page|web\s+app(?:lication)?|website|microsite|web\s+portal)\b/gi, label: 'Website deliverable', kind: 'Deliverable' },
-  { regex: /\b(?:mobile\s+app(?:lication)?|iOS\s+app|Android\s+app|desktop\s+app|SaaS\s+platform|dashboard|admin\s+dashboard|prototype)\b/gi, label: 'Application deliverable', kind: 'Deliverable' },
+  { regex: /\b(?:e-?commerce\s+(?:web)?site|online\s+(?:store|shop)|e-?commerce\s+store|web\s*store|storefront|shop(?:ping)?\s+site|shopify\s+store)\b/gi, label: 'Online store / e-commerce deliverable', kind: 'Deliverable' },
+  { regex: /\b(?:portfolio\s+website|marketing\s+website|business\s+website|company\s+website|corporate\s+website|brochure\s+(?:web)?site|product\s+(?:web)?site|booking\s+(?:web)?site|docs\s+(?:web)?site|documentation\s+(?:web)?site|landing\s+pages?|web\s+app(?:lication)?|web\s+platform|wordpress\s+site|webflow\s+site|website|microsite|(?:member|client|web|customer)\s+portal)\b/gi, label: 'Website deliverable', kind: 'Deliverable' },
+  { regex: /\b(?:mobile\s+app(?:lication)?|iOS\s+app|Android\s+app|desktop\s+app|SaaS\s+(?:platform|app)|internal\s+tool|admin\s+dashboard|dashboard|design\s+system|ui\s+kit|wireframes?|figma\s+mockups?|prototype|MVP)\b/gi, label: 'Application / product deliverable', kind: 'Deliverable' },
   { regex: /\b(?:redesign|rebrand|revamp|rebuild|refresh|migration)\b/gi, label: 'Engagement type', kind: 'Scope Type' },
 ];
 
 const SCOPE_SIZE_PATTERNS = [
+  { regex: /\b(?:around|about|approx(?:imately)?|roughly)\s+\d+\s*(?:-\s*\d+\s*|to\s+\d+\s*)?(?:pages?|screens?|products?)\b/gi, label: 'Approximate scope size' },
+  { regex: /\b\d+\s*(?:-|–|to)\s*\d+\s*(?:pages?|screens?|products?)\b/gi, label: 'Explicit scope range' },
   { regex: /\b\d+\s*-\s*page(?:s)?\b/gi, label: 'Explicit page count' },
   { regex: /\b\d+\s+pages?\b/gi, label: 'Explicit page count' },
+  { regex: /\b(?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s*(?:-\s*)?(?:pages?|screens?)\b/gi, label: 'Explicit page / screen count' },
   { regex: /\b\d+\s*(?:-\s*)?screens?\b/gi, label: 'Explicit screen count' },
   { regex: /\b(?:single|one)\s*-\s*page\b/gi, label: 'Single-page scope' },
   { regex: /\b\d+\s+products?\b/gi, label: 'Explicit product count' },
@@ -169,22 +172,26 @@ const SCOPE_SIZE_PATTERNS = [
 const FEATURE_PATTERNS = [
   { regex: /\bcontact\s+forms?\b/gi, label: 'Contact form feature' },
   { regex: /\bblog(?:\s+section)?\b/gi, label: 'Blog feature' },
-  { regex: /\bpayment(?:s|\s+gateway|\s+integration)?\b/gi, label: 'Payments integration' },
+  { regex: /\bpayment(?:s|\s+gateway|\s+integration)?|\bstripe\b|\brazorpay\b|\bpaypal\b|\bUPI\b/gi, label: 'Payments integration' },
   { regex: /\bcheckout(?:\s+flow)?\b/gi, label: 'Checkout flow' },
   { regex: /\bshopping\s+cart|\bcart\b/gi, label: 'Shopping cart' },
-  { regex: /\buser\s+(?:login|auth(?:entication)?|accounts?)|\blogin\b|\bsign[\s-]?up\b/gi, label: 'User authentication' },
-  { regex: /\bsearch(?:\s+bar|\s+filter)?\b/gi, label: 'Search functionality' },
-  { regex: /\bbooking(?:\s+system)?|\breservations?\b|\bappointments?\b/gi, label: 'Booking functionality' },
-  { regex: /\bnewsletter(?:\s+signup)?\b/gi, label: 'Newsletter feature' },
-  { regex: /\bimage\s+gallery|\bgallery\b/gi, label: 'Gallery feature' },
-  { regex: /\banalytics\b/gi, label: 'Analytics integration' },
+  { regex: /\buser\s+(?:login|auth(?:entication)?|accounts?)|\blogin\b|\bsign[\s-]?up\b|\bSSO\b|\bOAuth\b/gi, label: 'User authentication' },
+  { regex: /\bsearch(?:\s+bar|\s+filter)?|\bfilters?\b/gi, label: 'Search / filtering' },
+  { regex: /\bbooking(?:\s+system)?|\breservations?\b|\bappointments?\b|\bcalendar\s+sync\b/gi, label: 'Booking / scheduling' },
+  { regex: /\bnewsletter(?:\s+signup)?|\blead\s+capture\b/gi, label: 'Newsletter / lead capture' },
+  { regex: /\bimage\s+gallery|\bgallery\b|\bcase\s+studies\b/gi, label: 'Gallery / case studies' },
+  { regex: /\banalytics\b|\breporting\b|\bdashboard\s+charts?\b/gi, label: 'Analytics / reporting' },
   { regex: /\badmin\s+panel|\bCMS\b/gi, label: 'Admin panel / CMS' },
-  { regex: /\bnotifications?\b/gi, label: 'Notifications feature' },
-  { regex: /\bchat(?:\s+widget|\s+support)?\b/gi, label: 'Chat feature' },
-  { regex: /\bAPI\s+integration\b/gi, label: 'API integration' },
+  { regex: /\b(?:email\s+)?(?:notifications?|alerts?)\b/gi, label: 'Notifications / alerts' },
+  { regex: /\bchat(?:\s+widget|\s+support)?|\bwhatsapp\s+button\b/gi, label: 'Chat / messaging' },
+  { regex: /\bAPI\s+integration|\bCRM\s+sync\b/gi, label: 'API / CRM integration' },
   { regex: /\bSEO\b/gi, label: 'SEO requirement' },
   { regex: /\bmulti[\s-]?language|\blocalization\b/gi, label: 'Multi-language support' },
   { regex: /\bdark\s+mode\b/gi, label: 'Dark mode feature' },
+  { regex: /\bsubscriptions?\b|\bpricing\s+page\b|\binvoic(?:e|es|ing)\b/gi, label: 'Billing / pricing feature' },
+  { regex: /\btestimonials?\b|\bFAQ\b|\breviews?\b|\bwishlist\b|\bcoupons?\b/gi, label: 'Conversion / store feature' },
+  { regex: /\bshipping\b|\binventory\b/gi, label: 'Fulfillment / inventory' },
+  { regex: /\bexport\s+(?:CSV|PDF)\b|\brole[\s-]?based\s+access\b|\bRBAC\b|\bonboarding\b/gi, label: 'Workflow / access feature' },
 ];
 
 const CONSTRAINT_PATTERNS = [
@@ -195,22 +202,42 @@ const CONSTRAINT_PATTERNS = [
 
 const OWNER_PATTERNS = [
   {
-    regex: /\b(?:I|we|our\s+team|the\s+client|marketing\s+team|client)\s+(?:will|can|'ll)\s+(?:provide|supply|share|send|deliver|write)\s+[^.;,\n]+/gi,
+    regex: /\b(?:I|we|our\s+team|the\s+client|marketing\s+team|brand\s+team|content\s+team|client)\s+(?:will|can|'ll|are\s+going\s+to|is\s+going\s+to)\s+(?:provide|supply|share|send(?:\s+over)?|deliver|write|handle|prepare|own)\s+(?:(?!\band\s+(?:final\s+)?(?:sign[\s-]?off|approval|approved|approver)\b)[^.;,\n])+/gi,
     label: 'Content / asset owner',
     field: 'content_owner',
   },
   {
-    regex: /\b(?:[A-Z][a-z]+|I|we|our\s+(?:CTO|CEO|founder|manager|lead|team)|stakeholders?)\s+(?:will|to|'ll)\s+(?:approve|sign\s*off|review\s+and\s+approve)\b[^.;,\n]*/g,
+    regex: /\b[A-Z][a-z]+\s+(?:will|is|'s)\s+(?:provide|supply|share|sending|handling|writing|delivering)\s+(?:all\s+|the\s+)?(?:copy|text|images|photos|assets|content|logos?|branding)(?:(?!\band\s+(?:final\s+)?(?:sign[\s-]?off|approval|approved|approver)\b)[^.;,\n])*/g,
+    label: 'Content / asset owner',
+    field: 'content_owner',
+  },
+  {
+    regex: /\b(?:copy(?:writing)?|content|assets|photos|images)\s+(?:provided|supplied|owned|handled|from)\s+(?:by\s+)?[^.;,\n]+/gi,
+    label: 'Content / asset owner',
+    field: 'content_owner',
+  },
+  {
+    regex: /\b(?:[A-Z][a-z]+|I|we|our\s+(?:CTO|CEO|founder|manager|lead|team)|stakeholders?)\s+(?:will|to|'ll|must|can)\s+(?:approve|sign\s*off|review\s+and\s+approve)\b[^.;,\n]*/g,
     label: 'Final approver',
     field: 'final_approver',
   },
   {
-    regex: /\bcontent\s+provided\s+by\s+[^.;,\n]+/gi,
-    label: 'Content / asset owner',
-    field: 'content_owner',
+    regex: /\b[A-Z][a-z]+\s+signs\s*off\b[^.;,\n]*/g,
+    label: 'Final approver',
+    field: 'final_approver',
   },
   {
-    regex: /\bapprover\s*:\s*[^.;,\n]+/gi,
+    regex: /\b(?:final\s+sign[\s-]?off|approval|approved)\s+(?:from|by)\s+[^.;,\n]+/gi,
+    label: 'Final approver',
+    field: 'final_approver',
+  },
+  {
+    regex: /\b(?:needs|requires)\s+(?:[A-Z][a-z]+(?:'s)?|CEO|CTO|founder|manager|stakeholder)\s+approval\b/gi,
+    label: 'Final approver',
+    field: 'final_approver',
+  },
+  {
+    regex: /\b(?:approver|decision[\s-]?maker)\s*:\s*[^.;,\n]+/gi,
     label: 'Final approver',
     field: 'final_approver',
   },
@@ -229,22 +256,26 @@ const TITLE_PATTERNS = [
 
 const ACCEPTANCE_PATTERNS = [
   {
-    regex: /\b(?:acceptance\s+criteria|definition\s+of\s+done|success\s+metrics?)\s*:\s*[^.\n]+/gi,
+    regex: /\b(?:acceptance\s+criteria|definition\s+of\s+done|success\s+(?:metrics?|looks?\s+like))\s*[:=-]?\s*[^.\n]+/gi,
     label: 'Acceptance criteria',
   },
   {
     regex: /\bdone\s+when\s+[^.;\n]+/gi,
     label: 'Acceptance criteria',
   },
+  {
+    regex: /\b(?:passes?\s+WCAG|lighthouse\s+score\s*(?:>|>=|of)?\s*\d+|loads?\s+(?:in\s+)?under\s+\d+\s*(?:s|sec|seconds?)|zero\s+critical\s+bugs|must\s+pass\s+[^.;,\n]+QA)\b/gi,
+    label: 'Acceptance criteria',
+  },
 ];
 
-// Explicit budgets require a currency symbol/code or numeric amount
+// Explicit budgets: supports symbols, codes, ranges, natural qualifiers ("around", "up to", "between"), and lakhs/k
 const EXPLICIT_BUDGET_REGEX =
-  /(?:\bbudget\s*[:=-]?\s*)?(?:(?:₹|\$|€|£)\s?\d[\d,]*(?:\.\d+)?(?:\s*[kKmM])?|\b(?:INR|Rs\.?|USD|EUR|GBP)\s?\d[\d,]*(?:\.\d+)?(?:\s*[kKmM])?)|\bbudget\s*[:=-]\s*\d[\d,]*(?:\.\d+)?(?:\s*(?:rupees|dollars|euros|pounds|k|K))?\b/gi;
+  /(?:\b(?:budget(?:\s+is|\s+around|\s+of)?|spend(?:\s+about|\s+up\s+to)?|up\s+to|cap(?:\s+at)?|max(?:imum)?|under|no\s+more\s+than|between|roughly|around|approx(?:imately)?)\s*[:=-]?\s*)?(?:(?:₹|\$|€|£)\s?\d[\d,]*(?:\.\d+)?(?:\s*(?:k|K|m|M|lakhs?|crores?|cr))?(?:\s*(?:-|–|to|and)\s*(?:₹|\$|€|£)?\s?\d[\d,]*(?:\.\d+)?(?:\s*(?:k|K|m|M|lakhs?|crores?|cr))?)?|\b(?:INR|Rs\.?|USD|EUR|GBP)\s?\d[\d,]*(?:\.\d+)?(?:\s*(?:k|K|m|M|lakhs?))?(?:\s*(?:-|–|to|and)\s*(?:INR|Rs\.?|USD|EUR|GBP)?\s?\d[\d,]*(?:\.\d+)?(?:\s*(?:k|K|m|M|lakhs?))?)?|\b\d+(?:\.\d+)?\s*(?:k|K)\s*(?:rupees|dollars|euros|pounds|INR|USD|EUR|GBP)\b|\b\d+(?:\.\d+)?\s*lakhs?\b|\b\d[\d,]*(?:\.\d+)?\s*(?:-|–|to)\s*\d[\d,]*(?:\.\d+)?\s*(?:k|K|INR|USD|EUR|GBP|rupees|dollars)\b)|\bbudget\s*[:=-]\s*\d[\d,]*(?:\.\d+)?(?:\s*(?:rupees|dollars|euros|pounds|k|K|lakhs?))?\b/gi;
 
-// Explicit deadlines with concrete calendar dates
+// Explicit deadlines: concrete calendar dates & natural launch wording
 const EXPLICIT_DATE_REGEX =
-  /\b(?:(?:deadline|due(?:\s+date)?|launch(?:\s+date)?|by|before|target(?:\s+date)?)\s*[:=-]?\s*)?(?:\d{1,2}(?:st|nd|rd|th)?\s+(?:January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)(?:\s+\d{4})?|(?:January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\s+\d{1,2}(?:st|nd|rd|th)?(?:,?\s+\d{4})?|\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}\/\d{2,4})\b/gi;
+  /\b(?:(?:deadline|due(?:\s+date)?|launch(?:\s+date)?|go\s+live(?:\s+on)?|ship\s+by|ready\s+(?:by|before)|by|before|target(?:\s+date|\s+launch(?:\s+is)?)?)\s*[:=-]?\s*)?(?:\d{1,2}(?:st|nd|rd|th)?\s+(?:of\s+)?(?:January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)(?:\s+\d{4})?|(?:January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\s+\d{1,2}(?:st|nd|rd|th)?(?:,?\s+\d{4})?|\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}\/\d{2,4}|end\s+of\s+Q[1-4]\s+\d{4})\b/gi;
 
 // Vague / subjective / unquantified terms to flag as Unclear
 const VAGUE_TERMS = [
@@ -404,7 +435,7 @@ const VAGUE_TERMS = [
 
 // Soft/ambiguous relative timeline markers (not concrete dates)
 const SOFT_TIMELINE_REGEX =
-  /\b(?:next\s+month|next\s+week|this\s+week|tomorrow|today|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|end\s+of\s+(?:the\s+)?month|end\s+of\s+(?:the\s+)?week|Q[1-4]|later\s+this\s+year)\b/gi;
+  /\b(?:next\s+month|next\s+week|next\s+quarter|this\s+week|tomorrow|today|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|in\s+a\s+few\s+(?:days|weeks)|end\s+of\s+(?:the\s+)?month|end\s+of\s+(?:the\s+)?week|sometime\s+soon|eventually|no\s+rush|Q[1-4]|later\s+this\s+year)\b/gi;
 
 // ---------------------------------------------------------------------------
 // Core Analyzer
@@ -1029,31 +1060,296 @@ function buildClientQuestions(unclear, missing) {
 }
 
 /**
- * Optional future Gemini API adapter hook.
- * Keeping this stub clearly isolated ensures the offline rule-based engine
- * remains the default while allowing teams to wire a secure server proxy later.
+ * Strict Quote Verification & Demotion Guardrail for AI-extracted items.
+ *
+ * Every AI claim MUST carry a verbatim substring quote present inside
+ * `originalText`. Any claim whose quote cannot be verified verbatim is
+ * automatically DEMOTED from `confirmed` into `unclear` with
+ * `demotedFromAi: true` and `evidence: null` so it is never displayed as
+ * Confirmed or falsely highlighted in the source text.
  */
-export async function analyzeWithOptionalGemini(_rawText, { apiEndpoint = null } = {}) {
-  if (!apiEndpoint) {
-    throw new Error(
-      'Optional Gemini API proxy is not configured. ClarityFlow runs offline using its deterministic rule-based engine.'
-    );
+export function verifyAndDemoteAiItems(originalText, aiConfirmed = [], aiUnclear = []) {
+  const verifiedConfirmed = [];
+  const verifiedUnclear = [];
+  const demoted = [];
+  let checked = 0;
+  let verified = 0;
+  let rejected = 0;
+
+  for (const raw of Array.isArray(aiConfirmed) ? aiConfirmed : []) {
+    checked += 1;
+    const check = verifyQuote(originalText, raw?.evidence);
+    if (check.valid) {
+      verified += 1;
+      verifiedConfirmed.push({
+        id: raw.id || createId('ai-conf', verifiedConfirmed.length + 1),
+        category: raw.category || 'AI Finding',
+        statement: raw.statement || check.canonicalQuote,
+        evidence: check.canonicalQuote,
+        field: raw.field || 'feature',
+        source: 'ai-verified',
+        verified: true,
+      });
+    } else {
+      rejected += 1;
+      const demotedItem = {
+        id: createId('ai-demoted', demoted.length + 1),
+        category: 'Unverified AI Claim',
+        phrase: raw?.statement || raw?.evidence || 'Unverified AI suggestion',
+        evidence: null,
+        claimedQuote: raw?.evidence || '(no quote provided)',
+        severity: 'high',
+        reason:
+          'AI suggested this requirement, but its quote could not be matched verbatim in the original client request. Automatically demoted for human review instead of shown as Confirmed.',
+        clarification: 'Confirm directly against the client message before adding to scope.',
+        note: '',
+        suggestedQuestion: `Could you confirm whether "${raw?.statement || 'this requirement'}" is part of the scope?`,
+        isConflict: false,
+        demotedFromAi: true,
+        source: 'ai-demoted',
+      };
+      demoted.push(demotedItem);
+      verifiedUnclear.push(demotedItem);
+    }
   }
-  const response = await fetch(apiEndpoint, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ request: _rawText }),
-  });
-  if (!response.ok) {
-    throw new Error(`Optional LLM analysis failed with status ${response.status}`);
+
+  for (const raw of Array.isArray(aiUnclear) ? aiUnclear : []) {
+    checked += 1;
+    const check = verifyQuote(originalText, raw?.evidence);
+    if (check.valid) {
+      verified += 1;
+      verifiedUnclear.push({
+        id: raw.id || createId('ai-unc', verifiedUnclear.length + 1),
+        category: raw.category || 'AI Ambiguity',
+        phrase: raw.phrase || check.canonicalQuote,
+        evidence: check.canonicalQuote,
+        severity: raw.severity || 'medium',
+        reason: raw.reason || 'Flagged by AI Assist as ambiguous or subjective.',
+        clarification: raw.clarification || 'Clarify exact expectation with the client.',
+        note: '',
+        suggestedQuestion:
+          raw.suggestedQuestion || `Could you clarify what you mean by "${check.canonicalQuote}"?`,
+        isConflict: Boolean(raw.isConflict),
+        source: 'ai-verified',
+        verified: true,
+      });
+    } else {
+      rejected += 1;
+      const demotedItem = {
+        id: createId('ai-demoted', demoted.length + 1),
+        category: 'Unverified AI Flag',
+        phrase: raw?.phrase || raw?.evidence || 'Unverified AI ambiguity flag',
+        evidence: null,
+        claimedQuote: raw?.evidence || '(no quote provided)',
+        severity: 'medium',
+        reason:
+          'AI flagged an ambiguity, but its quoted phrase does not appear verbatim in the source text. Review manually before sending questions.',
+        clarification: 'Verify whether this concern actually appears in the original request.',
+        note: '',
+        suggestedQuestion: raw?.suggestedQuestion || '',
+        isConflict: false,
+        demotedFromAi: true,
+        source: 'ai-demoted',
+      };
+      demoted.push(demotedItem);
+      verifiedUnclear.push(demotedItem);
+    }
   }
-  const payload = await response.json();
-  // Always run the exact same Quote Verification Guardrail on LLM output
-  const confirmedGuard = enforceQuoteGuardrail(_rawText, payload.confirmed || []);
-  const unclearGuard = enforceQuoteGuardrail(_rawText, payload.unclear || []);
+
   return {
-    ...payload,
-    confirmed: confirmedGuard.verified,
-    unclear: unclearGuard.verified,
+    confirmed: verifiedConfirmed,
+    unclear: verifiedUnclear,
+    demoted,
+    stats: { checked, verified, rejected, demoted: demoted.length },
   };
+}
+
+function extractJsonObject(rawText) {
+  const cleaned = String(rawText || '')
+    .trim()
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '');
+  const firstBrace = cleaned.indexOf('{');
+  const lastBrace = cleaned.lastIndexOf('}');
+  if (firstBrace === -1 || lastBrace === -1 || lastBrace <= firstBrace) {
+    throw new Error('AI response did not contain a valid JSON object.');
+  }
+  return JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
+}
+
+function buildAiExtractionPrompt(clientRequest) {
+  return [
+    'You are ClarityFlow, a strict evidence-first project brief extractor.',
+    'Analyze the client request below and return ONLY valid JSON matching this schema:',
+    '{',
+    '  "confirmed": [{ "category": "Deliverable|Scope Size|Feature|Constraint|Budget|Deadline|Content / asset owner|Final approver|Acceptance Criteria|Explicit project title", "field": "deliverable|page_count|feature|constraint|budget|deadline|content_owner|final_approver|acceptance_criteria|project_title", "statement": "short factual statement", "evidence": "EXACT verbatim substring from the request" }],',
+    '  "unclear": [{ "category": "Subjective Design|Vague Timeline|Vague Budget|Subjective Scope|Conflict|Ambiguous Requirement", "phrase": "flagged phrase", "evidence": "EXACT verbatim substring from the request", "severity": "high|medium|low", "reason": "why it is ambiguous", "clarification": "what to ask", "suggestedQuestion": "polite question for client", "isConflict": false }]',
+    '}',
+    'RULES:',
+    '- NEVER invent page counts, features, budgets, deadlines, or owners.',
+    '- Every "evidence" string MUST be copied character-for-character from the client request.',
+    '- Do NOT paraphrase quotes. If no quote supports a claim, omit it.',
+    '',
+    'CLIENT REQUEST:',
+    clientRequest,
+  ].join('\n');
+}
+
+/**
+ * Hybrid NLP + Optional AI Extraction with mandatory Quote Verification Guardrail.
+ *
+ * Always runs deterministic rules first. When `enabled` + `apiKey` are provided,
+ * calls the user-configured provider directly from the browser (key stored only
+ * in localStorage, never hardcoded) and pipes EVERY AI-returned item through
+ * `verifyAndDemoteAiItems`. If the AI call fails, falls back cleanly to the
+ * deterministic result with an `aiWarning` message.
+ */
+export async function analyzeWithAiAssist(
+  rawText,
+  { enabled = false, provider = 'gemini', apiKey = '', model = '' } = {}
+) {
+  const baseline = analyzeRequest(rawText);
+  if (baseline.error) return baseline;
+
+  const trimmedKey = (apiKey || '').trim();
+  if (!enabled || !trimmedKey) {
+    return baseline;
+  }
+
+  try {
+    const prompt = buildAiExtractionPrompt(baseline.original_request);
+    let rawAiOutput = '';
+
+    if (provider === 'openai') {
+      const targetModel = model.trim() || 'gpt-4o-mini';
+      const resp = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${trimmedKey}`,
+        },
+        body: JSON.stringify({
+          model: targetModel,
+          temperature: 0,
+          response_format: { type: 'json_object' },
+          messages: [{ role: 'user', content: prompt }],
+        }),
+      });
+      if (!resp.ok) {
+        throw new Error(`OpenAI request failed (${resp.status}).`);
+      }
+      const data = await resp.json();
+      rawAiOutput = data?.choices?.[0]?.message?.content || '';
+    } else {
+      const targetModel = model.trim() || 'gemini-2.0-flash';
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+        targetModel
+      )}:generateContent?key=${encodeURIComponent(trimmedKey)}`;
+      const resp = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            temperature: 0,
+            responseMimeType: 'application/json',
+          },
+        }),
+      });
+      if (!resp.ok) {
+        throw new Error(`Gemini request failed (${resp.status}).`);
+      }
+      const data = await resp.json();
+      rawAiOutput = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    }
+
+    const parsed = extractJsonObject(rawAiOutput);
+    const aiChecked = verifyAndDemoteAiItems(
+      baseline.original_request,
+      parsed.confirmed,
+      parsed.unclear
+    );
+
+    // Merge verified AI confirmed items (deduped by normalized quote)
+    const seenConfQuotes = new Set(
+      baseline.confirmed.map((c) => (c.evidence || '').toLowerCase().trim())
+    );
+    const mergedConfirmed = [...baseline.confirmed];
+    for (const item of aiChecked.confirmed) {
+      const key = item.evidence.toLowerCase().trim();
+      if (!seenConfQuotes.has(key)) {
+        seenConfQuotes.add(key);
+        mergedConfirmed.push(item);
+      }
+    }
+
+    // Merge verified + demoted AI unclear items (deduped by quote/phrase)
+    const seenUncKeys = new Set(
+      baseline.unclear.map((u) => (u.evidence || u.phrase || '').toLowerCase().trim())
+    );
+    const mergedUnclear = [...baseline.unclear];
+    for (const item of aiChecked.unclear) {
+      const key = (item.evidence || item.phrase || '').toLowerCase().trim();
+      if (item.demotedFromAi || !seenUncKeys.has(key)) {
+        seenUncKeys.add(key);
+        mergedUnclear.push(item);
+      }
+    }
+
+    // Recompute missing fields covered by newly verified AI items
+    const fieldByLabel = {
+      'Project Title': 'project_title',
+      'Page Count / Scope Size': 'page_count',
+      'Core Features': 'feature',
+      'Exact Deadline / Milestones': 'deadline',
+      Budget: 'budget',
+      'Content Owner': 'content_owner',
+      'Final Approver': 'final_approver',
+      'Acceptance Criteria': 'acceptance_criteria',
+    };
+    const mergedMissing = baseline.missing.filter((m) => {
+      const fieldKey = fieldByLabel[m.field];
+      return !mergedConfirmed.some((c) => c.field === fieldKey);
+    });
+
+    const combinedGuard = {
+      checked: baseline.meta.guardrailStats.checked + aiChecked.stats.checked,
+      verified: baseline.meta.guardrailStats.verified + aiChecked.stats.verified,
+      rejected: baseline.meta.guardrailStats.rejected + aiChecked.stats.rejected,
+      demoted: aiChecked.stats.demoted,
+    };
+
+    return {
+      ...baseline,
+      confirmed: mergedConfirmed,
+      unclear: mergedUnclear,
+      missing: mergedMissing,
+      deliverables: buildDeliverables(mergedConfirmed, mergedMissing),
+      draft_brief: buildDraftBrief(mergedConfirmed, mergedUnclear, mergedMissing),
+      client_questions: buildClientQuestions(mergedUnclear, mergedMissing),
+      meta: {
+        ...baseline.meta,
+        engine: `hybrid-rules+${provider}`,
+        aiUsed: true,
+        aiProvider: provider,
+        guardrailStats: combinedGuard,
+      },
+    };
+  } catch (err) {
+    return {
+      ...baseline,
+      meta: {
+        ...baseline.meta,
+        aiUsed: false,
+        aiWarning: `AI Assist unavailable (${err?.message || 'network/key error'}). Used offline deterministic engine instead.`,
+      },
+    };
+  }
+}
+
+/**
+ * Legacy helper alias retained for backwards compatibility.
+ */
+export async function analyzeWithOptionalGemini(rawText, options = {}) {
+  return analyzeWithAiAssist(rawText, { enabled: true, provider: 'gemini', ...options });
 }

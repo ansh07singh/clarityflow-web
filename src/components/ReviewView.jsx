@@ -289,6 +289,7 @@ export default function ReviewView({
               </span>
               <span className="truncate font-mono text-[10px] text-slate-500">
                 {guardrailStats.verified}/{guardrailStats.checked}
+                {guardrailStats.demoted > 0 ? ` • ${guardrailStats.demoted} demoted` : ''}
               </span>
             </div>
           </div>
@@ -566,6 +567,11 @@ export default function ReviewView({
                                   New • Turn {item.addedInTurn || meta?.turnCount || 2}
                                 </span>
                               )}
+                              {item.source === 'ai-verified' && (
+                                <span className="rounded border border-brand-200 bg-brand-50 px-1.5 py-0.5 text-[10px] font-semibold text-brand-700">
+                                  AI Verified
+                                </span>
+                              )}
                             </div>
 
                             {isEditing ? (
@@ -701,14 +707,15 @@ export default function ReviewView({
                         ref={(el) => {
                           cardRefs.current[item.id] = el;
                         }}
-                        onClick={() =>
+                        onClick={() => {
+                          if (quotes.length === 0) return;
                           selectHighlight(
                             item.id,
                             'unclear',
                             quotes,
                             item.isConflict ? `Conflict: ${item.phrase}` : item.category
-                          )
-                        }
+                          );
+                        }}
                         className={[
                           'group cursor-pointer rounded-xl border bg-white p-4 shadow-subtle transition-all',
                           isActive
@@ -724,17 +731,29 @@ export default function ReviewView({
                               <span
                                 className={[
                                   'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10.5px] font-semibold',
-                                  item.isConflict
-                                    ? 'border-orange-300 bg-orange-100 text-orange-900'
-                                    : 'border-amber-200 bg-amber-50 text-amber-800',
+                                  item.demotedFromAi
+                                    ? 'border-rose-300 bg-rose-100 text-rose-900'
+                                    : item.isConflict
+                                      ? 'border-orange-300 bg-orange-100 text-orange-900'
+                                      : 'border-amber-200 bg-amber-50 text-amber-800',
                                 ].join(' ')}
                               >
                                 {item.isConflict ? (
                                   <Zap className="h-3 w-3 text-orange-600" />
                                 ) : (
-                                  <AlertTriangle className="h-3 w-3 text-amber-600" />
+                                  <AlertTriangle
+                                    className={
+                                      item.demotedFromAi
+                                        ? 'h-3 w-3 text-rose-600'
+                                        : 'h-3 w-3 text-amber-600'
+                                    }
+                                  />
                                 )}
-                                {item.isConflict ? 'Conflict' : 'Unclear'}
+                                {item.demotedFromAi
+                                  ? 'Demoted AI Claim'
+                                  : item.isConflict
+                                    ? 'Conflict'
+                                    : 'Unclear'}
                               </span>
                               <span className="text-[11px] font-medium text-slate-500">
                                 {item.category}
@@ -753,6 +772,14 @@ export default function ReviewView({
                               </span>
                             </div>
 
+                            {item.demotedFromAi ? (
+                              <div className="space-y-1">
+                                <p className="text-xs font-semibold text-slate-900">{item.phrase}</p>
+                                <span className="inline-flex items-center gap-1 rounded-md border border-rose-200 bg-rose-50 px-2 py-0.5 font-mono text-[10.5px] text-rose-700">
+                                  Quote not verified verbatim: &ldquo;{item.claimedQuote}&rdquo;
+                                </span>
+                              </div>
+                            ) : (
                             <div className="flex flex-wrap items-center gap-1.5">
                               {quotes.map((q, idx) => (
                                 <React.Fragment key={idx}>
@@ -780,6 +807,7 @@ export default function ReviewView({
                                 </React.Fragment>
                               ))}
                             </div>
+                            )}
 
                             <p className="mt-2 text-xs leading-relaxed text-slate-700">
                               {item.reason}

@@ -28,6 +28,9 @@ export default function PasteView({
   onClearError,
   hasAnalysis,
   onReturnToReview,
+  aiActive = false,
+  isAnalyzing = false,
+  onOpenAiSettings,
 }) {
   const trimmed = rawText.trim();
   const wordCount = trimmed ? trimmed.split(/\s+/).length : 0;
@@ -129,17 +132,32 @@ export default function PasteView({
 
           {/* Action Row */}
           <div className="mt-4 flex flex-col items-stretch justify-between gap-3 sm:flex-row sm:items-center">
-            <p id="input-helper-text" className="text-[11px] text-slate-500">
-              Tip: Press{' '}
-              <kbd className="rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-600">
-                Ctrl
-              </kbd>{' '}
-              +{' '}
-              <kbd className="rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-600">
-                Enter
-              </kbd>{' '}
-              to analyze instantly. Your text is never saved or transmitted.
-            </p>
+            <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
+              <p id="input-helper-text">
+                Tip:{' '}
+                <kbd className="rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-600">
+                  Ctrl
+                </kbd>{' '}
+                +{' '}
+                <kbd className="rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-600">
+                  Enter
+                </kbd>{' '}
+                to analyze.
+              </p>
+              <button
+                type="button"
+                onClick={onOpenAiSettings}
+                className={[
+                  'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10.5px] font-medium transition',
+                  aiActive
+                    ? 'border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100/70'
+                    : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100',
+                ].join(' ')}
+              >
+                <Sparkles className="h-2.5 w-2.5" aria-hidden="true" />
+                {aiActive ? 'Hybrid AI + Guardrail ON' : 'Deterministic only • AI Assist'}
+              </button>
+            </div>
 
             <div className="flex items-center gap-2">
               {hasAnalysis && (
@@ -153,10 +171,11 @@ export default function PasteView({
               )}
               <button
                 type="button"
+                disabled={isAnalyzing}
                 onClick={onReview}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 active:scale-[0.99]"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 active:scale-[0.99] disabled:cursor-wait disabled:opacity-75"
               >
-                <span>Review Request</span>
+                <span>{isAnalyzing ? 'Analyzing…' : 'Review Request'}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
