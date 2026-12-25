@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback } from 'react';
+import React, { useState, useRef, useCallback, useEffect } from 'react';
 import Header from './components/Header';
 import StepIndicator from './components/StepIndicator';
 import PasteView from './components/PasteView';
@@ -14,15 +14,90 @@ import {
   formatChecklistText,
 } from './utils/formatters';
 import { downloadMarkdownBrief, exportPdfBrief } from './utils/exporters';
+import { reconcileFollowUpReply } from './utils/reconcile';
+import {
+  isStorageAvailable,
+  loadSavedBriefs,
+  loadActiveBriefId,
+  setActiveBriefId as persistActiveBriefId,
+  saveBriefRecord,
+  deleteBriefRecord,
+  deriveBriefLabel,
+  createBriefId,
+} from './utils/storage';
+
+function loadInitialSession() {
+  const storageEnabled = isStorageAvailable();
+  if (!storageEnabled) {
+    return {
+      storageEnabled: false,
+      savedBriefs: [],
+      activeBriefId: null,
+      rawText: '',
+      analysis: null,
+      step: 'paste',
+    };
+  }
+  const savedBriefs = loadSavedBriefs();
+  const activeId = loadActiveBriefId();
+  const active = activeId ? savedBriefs.find((b) => b.id === activeId) : null;
+  if (active) {
+    return {
+      storageEnabled: true,
+      savedBriefs,
+      activeBriefId: active.id,
+      rawText: active.rawText || active.analysis.original_request || '',
+      analysis: active.analysis,
+      step: active.step && active.step !== 'paste' ? active.step : 'review',
+    };
+  }
+  return {
+    storageEnabled: true,
+    savedBriefs,
+    activeBriefId: null,
+    rawText: '',
+    analysis: null,
+    step: 'paste',
+  };
+}
 
 export default function App() {
-  const [step, setStep] = useState('paste'); // 'paste' | 'review' | 'brief' | 'questions'
-  const [rawText, setRawText] = useState('');
+  const initialRef = useRef(null);
+  if (initialRef.current === null) {
+    initialRef.current = loadInitialSession();
+  }
+  const initial = initialRef.current;
+
+  const [storageEnabled] = useState(initial.storageEnabled);
+  const [savedBriefs, setSavedBriefs] = useState(initial.savedBriefs);
+  const [activeBriefId, setActiveBriefId] = useState(initial.activeBriefId);
+  const [step, setStep] = useState(initial.step); // 'paste' | 'review' | 'brief' | 'questions'
+  const [rawText, setRawText] = useState(initial.rawText);
   const [validationError, setValidationError] = useState(null);
-  const [analysis, setAnalysis] = useState(null);
+  const [analysis, setAnalysis] = useState(initial.analysis);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [toast, setToast] = useState(null);
   const toastTimerRef = useRef(null);
+  const skipNextAutosaveRef = useRef(Boolean(initial.analysis));
+
+  // Auto-save active analyzed brief & edits whenever analysis or step changes
+  useEffect(() => {
+    if (!analysis || !activeBriefId) return;
+    if (skipNextAutosaveRef.current) {
+      skipNextAutosaveRef.current = false;
+      return;
+    }
+    const res = saveBriefRecord({
+      id: activeBriefId,
+      title: deriveBriefLabel(analysis, rawText),
+      rawText: analysis.original_request || rawText,
+      step,
+      analysis,
+    });
+    if (res.briefs) {
+      setSavedBriefs(res.briefs);
+    }
+  }, [analysis, activeBriefId, step, rawText]);
 
   const showToast = useCallback((title, preview = '') => {
     setToast({ title, preview });
@@ -62,8 +137,18 @@ export default function App() {
       setStep('paste');
       return false;
     }
+    const enriched = {
+      ...result,
+      meta: {
+        ...result.meta,
+        turnCount: 1,
+        revisionHistory: [],
+      },
+    };
+    const nextId = createBriefId();
     setValidationError(null);
-    setAnalysis(result);
+    setActiveBriefId(nextId);
+    setAnalysis(enriched);
     setStep('review');
     return true;
   }, []);
@@ -81,10 +166,58 @@ export default function App() {
   };
 
   const handleReset = () => {
+    persistActiveBriefId(null);
+    setActiveBriefId(null);
     setRawText('');
     setValidationError(null);
     setAnalysis(null);
     setStep('paste');
+  };
+
+  const handleLoadBrief = (id) => {
+    const found = savedBriefs.find((b) => b.id === id);
+    if (!found) return;
+    skipNextAutosaveRef.current = true;
+    persistActiveBriefId(found.id);
+    setActiveBriefId(found.id);
+    setRawText(found.rawText || found.analysis.original_request || '');
+    setAnalysis(found.analysis);
+    setValidationError(null);
+    setStep(found.step && found.step !== 'paste' ? found.step : 'review');
+    showToast(`Loaded brief: ${found.title}`);
+  };
+
+  const handleDeleteBrief = (id) => {
+    const target = savedBriefs.find((b) => b.id === id);
+    const res = deleteBriefRecord(id);
+    setSavedBriefs(res.briefs);
+    if (activeBriefId === id) {
+      setActiveBriefId(null);
+      setRawText('');
+      setAnalysis(null);
+      setValidationError(null);
+      setStep('paste');
+    }
+    if (target) {
+      showToast(`Deleted saved brief: ${target.title}`);
+    }
+  };
+
+  const handleReconcileReply = (replyText) => {
+    if (!analysis) return { error: { message: 'Analyze an initial client request first.' } };
+    const result = reconcileFollowUpReply(analysis, replyText);
+    if (result.error) return result;
+    setAnalysis(result.analysis);
+    setRawText(result.analysis.original_request);
+    const { turnNumber, newlyConfirmed, resolvedConflicts } = result.revisionDiff;
+    showToast(
+      `Turn ${turnNumber} reconciled: +${newlyConfirmed.length} confirmed${
+        resolvedConflicts.length > 0
+          ? `, ${resolvedConflicts.length} conflict${resolvedConflicts.length > 1 ? 's' : ''} resolved`
+          : ''
+      }`
+    );
+    return { ok: true };
   };
 
   // Review View mutations (kept synchronized with Brief)
@@ -367,6 +500,11 @@ export default function App() {
         onOpenHowItWorks={() => setIsModalOpen(true)}
         onReset={handleReset}
         hasAnalysis={Boolean(analysis)}
+        savedBriefs={savedBriefs}
+        activeBriefId={activeBriefId}
+        onLoadBrief={handleLoadBrief}
+        onDeleteBrief={handleDeleteBrief}
+        storageEnabled={storageEnabled}
       />
 
       <StepIndicator
@@ -399,6 +537,7 @@ export default function App() {
             onUpdateUnclearNote={handleUpdateUnclearNote}
             onRemoveUnclear={handleRemoveUnclear}
             onResolveMissing={handleResolveMissing}
+            onReconcileReply={handleReconcileReply}
             onGoToBrief={() => setStep('brief')}
             onEditSource={() => setStep('paste')}
           />

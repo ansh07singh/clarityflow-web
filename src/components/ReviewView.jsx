@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { segmentTextWithHighlights } from '../utils/formatters';
 import { TBC } from '../utils/analyzer';
+import FollowUpPanel from './FollowUpPanel';
 
 export default function ReviewView({
   analysis,
@@ -25,6 +26,7 @@ export default function ReviewView({
   onUpdateUnclearNote,
   onRemoveUnclear,
   onResolveMissing,
+  onReconcileReply,
   onGoToBrief,
   onEditSource,
 }) {
@@ -303,6 +305,14 @@ export default function ReviewView({
         </div>
       </section>
 
+      {/* Follow-Up Reply & Multi-Turn Revision Diff */}
+      <FollowUpPanel
+        turnCount={meta?.turnCount || 1}
+        revisionDiff={analysis.revision_diff || null}
+        onReconcileReply={onReconcileReply}
+        onHighlightQuote={selectHighlight}
+      />
+
       {/* Split-Screen Grid */}
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12 lg:gap-6">
         {/* LEFT PANEL (Sticky on desktop, cleanly stacked on mobile): Verbatim Original Client Request */}
@@ -549,6 +559,11 @@ export default function ReviewView({
                               {item.source === 'user' && (
                                 <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-600">
                                   User added
+                                </span>
+                              )}
+                              {item.isNewFromReply && (
+                                <span className="rounded border border-indigo-200 bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-700">
+                                  New • Turn {item.addedInTurn || meta?.turnCount || 2}
                                 </span>
                               )}
                             </div>
