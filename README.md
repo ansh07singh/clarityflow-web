@@ -1,100 +1,34 @@
 # ClarityFlow
 
-**Clarity before code. Alignment before delivery.**
+**Evidence-first scope audit app that turns vague client requests into editable project briefs without inventing missing details.**
 
-A frontend-only, evidence-first React + Vite + Tailwind CSS application that converts vague, unstructured client project requests into verified, editable project briefs — without ever inventing missing details.
+- **Live Demo:** https://clarityflow-web.vercel.app
+- **Repository:** https://github.com/ansh07singh/clarityflow-web
+- **Team:** THE HORIZONS
 
-## Core Principles
+## Key Features (Round 3)
 
-- **Zero Assumptions:** Never invents page counts, features, budgets, deadlines, or owners.
-- **Evidence-First:** Every **Confirmed** or **Unclear** finding carries an exact verbatim quote matched against the original pasted text and checked by the Quote Verification Guardrail.
-- **Explicit Gaps:** Missing mandatory brief decisions stay visibly marked **`To be confirmed`**.
-- **Session-Only Privacy:** Runs 100% locally in React state with no backend, database, or external API calls.
+### 1. Multi-Format Export (PDF & Markdown)
+- **Download `.md`:** Generates a structured Markdown scope brief (`src/utils/exporters.js`) containing all brief sections, verbatim request text, quote-verified evidence, deliverables checklist, and prioritized clarification questions.
+- **Export PDF:** Print-optimized `@media print` stylesheet hides navigation/controls, preserves status badge colors, and outputs a clean, client-ready sign-off sheet directly from the browser.
+
+### 2. Local Session History & Multi-Turn Revision Diff
+- **Auto-Save Persistence (`src/utils/storage.js`):** Saves analyzed briefs, edits, and timestamps safely in `localStorage` and restores the active session automatically on page reload.
+- **Saved Briefs Switcher:** Jump between previous client briefs or delete entries without starting over.
+- **Follow-Up Reply Reconciliation (`src/components/FollowUpPanel.jsx`, `src/utils/reconcile.js`):** Paste a client's reply to earlier clarification questions to merge new evidence, promote resolved `To be confirmed` fields to `Confirmed`, supersede resolved conflicts, and display a clear Revision Diff summary.
+
+### 3. Hybrid NLP + Optional AI Assist with Quote-Verification Guardrail
+- **Upgraded Natural-Language Extraction (`src/utils/analyzer.js`):** Captures unstructured phrasing for flexible budgets, timelines, page ranges, responsibilities, approvers, and QA constraints.
+- **Optional AI Assist (`src/components/AiSettingsModal.jsx`):** Users can optionally provide their own API key (stored locally in `localStorage` only, never hardcoded) with graceful fallback warnings.
+- **Deterministic Quote Guardrail:** Every AI-extracted claim is checked verbatim against the original client text. Verified items receive a `Verified` pill; unverified or hallucinated claims are automatically demoted to a distinct `Demoted AI Claim` card (`evidence: null`, `demotedFromAi: true`).
 
 ## Tech Stack
+- **Frontend:** React, Vite, Tailwind CSS
+- **Hosting:** Vercel (`clarityflow-web.vercel.app`)
+- **Storage:** Client-side `localStorage` (no backend required)
 
-- **React 18** + **Vite 6**
-- **Tailwind CSS 3.4**
-- **Lucide React** icons
-- **Deterministic rule-based analyzer** (`src/utils/analyzer.js`) with an isolated `analyzeWithOptionalGemini` adapter hook for future optional server-side LLM integration.
-
-## Project Structure
-
-```text
-clarityflow-web/
-├── index.html
-├── package.json
-├── postcss.config.js
-├── tailwind.config.js
-├── vite.config.js
-└── src/
-    ├── App.jsx
-    ├── index.css
-    ├── main.jsx
-    ├── data/
-    │   └── samples.js
-    ├── utils/
-    │   ├── analyzer.js      # Deterministic NLP/regex engine + quote guardrail
-    │   └── formatters.js    # Markdown brief, WhatsApp questions, highlight segmentation
-    └── components/
-        ├── BriefView.jsx
-        ├── Header.jsx
-        ├── HowItWorksModal.jsx
-        ├── PasteView.jsx
-        ├── QuestionsView.jsx
-        ├── ReviewView.jsx
-        ├── StepIndicator.jsx
-        └── Toast.jsx
-```
-
-## Getting Started
-
-> Requires **Node.js 18+** (with `npm`).
-
+## Local Development
 ```bash
 npm install
 npm run dev
-```
-
-Build for production:
-
-```bash
 npm run build
-npm run preview
-```
-
-## 5 Built-In Sample Requests
-
-1. **Vague Website:** `"Build a modern website quickly."`
-2. **E-commerce Conflicting:** `"Need a simple luxury online store with payments ASAP, very low budget, launch Friday or maybe next month."`
-3. **Detailed Request:** `"Create a 5-page portfolio website with a contact form and blog. I will provide all text and images. Deadline: 30 January 2027. Budget: ₹25,000."`
-4. **App Redesign:** `"Redesign our mobile app to feel fresh and user-friendly."`
-5. **Empty / Edge Case:** Tests inline validation without losing input text.
-
-## Deployment
-
-### Option 1: Vercel (Fastest — Recommended)
-Includes [vercel.json](./vercel.json) with SPA rewrites and security headers.
-
-1. Push this folder to a GitHub repository.
-2. Go to [vercel.com/new](https://vercel.com/new) and import the repository.
-3. Click **Deploy** (Vite settings, `npm run build`, and `dist` are auto-detected).
-
-Or deploy directly via CLI:
-```bash
-npm i -g vercel
-vercel --prod
-```
-
-### Option 2: Netlify
-Includes [netlify.toml](./netlify.toml) with build command, `dist` publish directory, SPA redirects, and headers.
-
-- Import the GitHub repo at [app.netlify.com/start](https://app.netlify.com/start), or drag-and-drop the generated `dist/` folder into [app.netlify.com/drop](https://app.netlify.com/drop) for an instant public link.
-
-### Option 3: GitHub Pages
-Includes [.github/workflows/deploy-pages.yml](./.github/workflows/deploy-pages.yml).
-
-1. Push this folder to a GitHub repository on branch `main`.
-2. In your repo go to **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**.
-3. Every push to `main` builds with `VITE_BASE_PATH=/<repo-name>/` and publishes automatically.
-
