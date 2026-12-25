@@ -13,6 +13,7 @@ import {
   formatQuestionsText,
   formatChecklistText,
 } from './utils/formatters';
+import { downloadMarkdownBrief, exportPdfBrief } from './utils/exporters';
 
 export default function App() {
   const [step, setStep] = useState('paste'); // 'paste' | 'review' | 'brief' | 'questions'
@@ -339,8 +340,16 @@ export default function App() {
     );
   };
 
+  const handleDownloadMarkdown = () => {
+    if (!analysis) return;
+    const result = downloadMarkdownBrief(analysis);
+    if (result) {
+      showToast(`Downloaded ${result.filename}`, result.markdown);
+    }
+  };
+
   const handlePrint = () => {
-    window.print();
+    exportPdfBrief();
   };
 
   const counts = analysis
@@ -405,7 +414,9 @@ export default function App() {
             onUpdateDeliverable={handleUpdateDeliverable}
             onDeleteDeliverable={handleDeleteDeliverable}
             onCopyBrief={handleCopyBrief}
+            onDownloadMarkdown={handleDownloadMarkdown}
             onCopyChecklist={handleCopyChecklist}
+            onExportPdf={handlePrint}
             onPrint={handlePrint}
             onBackToReview={() => setStep('review')}
             onGoToQuestions={() => setStep('questions')}
@@ -430,7 +441,7 @@ export default function App() {
       {/* Print / Save as PDF clean executive document */}
       {analysis && (
         <article className="print-only mx-auto max-w-3xl space-y-6 text-slate-900">
-          <header className="border-b-2 border-slate-900 pb-4">
+          <header className="print-keep border-b-2 border-slate-900 pb-4">
             <h1 className="text-2xl font-bold tracking-tight">ClarityFlow Project Brief</h1>
             <p className="mt-1 text-xs text-slate-600">
               Clarity before code. Alignment before delivery. • Evidence-First / Zero Assumptions

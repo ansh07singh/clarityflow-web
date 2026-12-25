@@ -92,18 +92,32 @@
     size: A4;
   }
 
+  *,
+  *::before,
+  *::after {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
   body {
     background: #ffffff !important;
     color: #0f172a !important;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 
+  button,
+  nav,
+  header:not(.print-keep),
   .no-print {
     display: none !important;
   }
 
   .print-only {
+    display: block !important;
+  }
+
+  .print-only header {
     display: block !important;
   }
 }

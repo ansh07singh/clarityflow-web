@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import {
   FileText,
   Copy,
+  Download,
   Printer,
   CheckSquare,
   Square,
@@ -36,7 +37,9 @@ export default function BriefView({
   onUpdateDeliverable,
   onDeleteDeliverable,
   onCopyBrief,
+  onDownloadMarkdown,
   onCopyChecklist,
+  onExportPdf,
   onPrint,
   onBackToReview,
   onGoToQuestions,
@@ -104,11 +107,19 @@ export default function BriefView({
           </button>
           <button
             type="button"
-            onClick={onPrint}
+            onClick={onDownloadMarkdown}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 shadow-subtle transition hover:border-brand-300 hover:bg-brand-50/60 hover:text-brand-700"
+          >
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            Download .md
+          </button>
+          <button
+            type="button"
+            onClick={onExportPdf || onPrint}
             className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 shadow-subtle transition hover:bg-slate-50"
           >
             <Printer className="h-3.5 w-3.5" aria-hidden="true" />
-            Print / Save as PDF
+            Export PDF
           </button>
           <button
             type="button"

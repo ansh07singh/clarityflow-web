@@ -1,4 +1,4 @@
-import { TBC } from './analyzer';
+import { TBC } from './analyzer.js';
 
 /**
  * Formats the editable brief & deliverables checklist as clean Markdown.
